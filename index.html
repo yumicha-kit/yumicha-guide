@@ -25,6 +25,13 @@
             border-radius:12px; text-decoration:none; color:var(--ink); font-family: system-ui, sans-serif; font-size:15px; }
   .grid a .code { font-size:11px; font-weight:700; color:var(--matcha); border:1px solid var(--matcha); border-radius:5px; padding:2px 5px; }
   .grid a.current { display:none; }
+  .review { margin-top:34px; padding-top:26px; border-top:1px solid var(--line); }
+  .review p { font-family: system-ui, sans-serif; font-size:14px; color:var(--ink); margin:0 0 14px; }
+  .markets { display:flex; gap:8px; }
+  .markets a { flex:1; padding:12px 6px; border:1px solid var(--line); background:#fff; border-radius:12px; text-decoration:none;
+               color:var(--ink); font-family: system-ui, sans-serif; font-size:14px; line-height:1.3; }
+  .markets a small { display:block; font-size:11px; color:#7a7566; }
+  .markets a.best { border:2px solid var(--matcha); }
   footer { margin-top:40px; font-family: system-ui, sans-serif; font-size:12px; color:#9a9483; }
 </style>
 </head>
@@ -41,7 +48,12 @@
   <p class="other" id="other">Other languages · Autres langues</p>
   <div class="grid" id="grid"></div>
 
-  <footer>yumichakit.com</footer>
+  <div class="review">
+    <p id="revTitle">Votre avis nous aide à grandir</p>
+    <div class="markets" id="markets"></div>
+  </div>
+
+  <footer><a href="https://www.instagram.com/yumicha_kit/" target="_blank" rel="noopener" style="color:inherit">@yumicha_kit</a></footer>
 </main>
 
 <script>
@@ -73,6 +85,33 @@ LANGS.forEach(l => {
   if (l.code === best.code) a.className = "current";
   a.innerHTML = `<span class="code">${l.code.toUpperCase()}</span>${l.name}`;
   grid.appendChild(a);
+});
+// ▼ Avis Amazon : ASIN du kit + marketplaces (ajouter une ligne pour un nouveau pays)
+const ASIN = "B0GH2GRL2X";
+const MARKETS = [
+  { id:"fr",  flag:"🇫🇷", label:"Amazon.fr",  host:"www.amazon.fr" },
+  { id:"de",  flag:"🇩🇪", label:"Amazon.de",  host:"www.amazon.de" },
+  { id:"com", flag:"🇺🇸", label:"Amazon.com", host:"www.amazon.com" },
+];
+const REVIEW_TXT = {
+  fr:"Votre avis nous aide à grandir — partagez-le sur Amazon :",
+  en:"Your feedback helps us grow — share it on Amazon:",
+  de:"Ihre Meinung hilft uns zu wachsen – teilen Sie sie auf Amazon:",
+  es:"Tu opinión nos ayuda a crecer: compártela en Amazon:",
+  it:"La tua opinione ci aiuta a crescere: condividila su Amazon:",
+  nl:"Jouw mening helpt ons groeien – deel hem op Amazon:",
+  pt:"A sua opinião ajuda-nos a crescer — partilhe-a na Amazon:",
+};
+const bestMarket = best.code === "fr" ? "fr" : best.code === "de" ? "de" : "com";
+document.getElementById("revTitle").textContent = REVIEW_TXT[best.code] || REVIEW_TXT.en;
+const mk = document.getElementById("markets");
+MARKETS.forEach(m => {
+  const a = document.createElement("a");
+  a.href = `https://${m.host}/review/create-review?asin=${ASIN}`;
+  a.target = "_blank"; a.rel = "noopener";
+  if (m.id === bestMarket) a.className = "best";
+  a.innerHTML = `${m.flag}<small>${m.label}</small>`;
+  mk.appendChild(a);
 });
 </script>
 </body>
